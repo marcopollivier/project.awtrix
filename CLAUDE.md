@@ -28,6 +28,7 @@ make hooks                 # enable .githooks/pre-push (gitleaks, Go checks, Ber
 
 ./bin/awtrix-hub deploy [--only counter,github] [--no-icons] [--force] [--no-reboot]   # install scripts on the clock
 ./bin/awtrix-hub set linkedin 7430                             # manual counter, also PATCHes the clock
+./bin/awtrix-hub onair on|off                                  # hold the ON AIR screen on the clock, or release it
 ```
 
 Berry is not in Homebrew. Build it with `git clone https://github.com/berry-lang/berry && make -C berry`.
@@ -97,6 +98,8 @@ The base handles:
 - the day rollover;
 - milestones and the party notification;
 - graying out stale values.
+
+`onair.ax` is clock-only and does not import `counter`. Its `on` setting holds the display with `rotation.show()` + `rotation.pause()`, and `loop()` takes the display back after a button press or a reboot. `awtrix-hub onair on|off` PATCHes `on`, which restarts the script. `deploy.Settings` has no entry for it, so a deploy keeps the state chosen on the clock.
 
 Keys used by both runtimes must match: `github_followers`, `github_stars`, `youtube_subs`, `instagram_followers`, `linkedin_followers`, `tiktok_followers`.
 

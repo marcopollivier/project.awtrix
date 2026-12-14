@@ -57,6 +57,7 @@ comandos:
   run       consulta as fontes e atualiza o relógio/simulador
   preview   consulta cada fonte uma vez, envia e sai
   set       grava um contador manual (ex.: set linkedin 2890) e atualiza o relógio
+  onair     onair on|off: segura a placa ON AIR no relógio, ou volta à rotação normal
   icons     envia os ícones da config para o relógio (o AWTRIX não baixa sozinho)
   deploy    instala os scripts no relógio (AWTRIX NG), que passa a funcionar sem o hub
   tiktok    tiktok login [--hub]: autoriza a conta do TikTok no relógio (ou no hub)
@@ -81,6 +82,8 @@ func main() {
 		err = cmdRun(ctx, args, true)
 	case "set":
 		err = cmdSet(args)
+	case "onair":
+		err = cmdOnAir(args)
 	case "icons":
 		err = cmdIcons(ctx, args)
 	case "deploy":
@@ -401,6 +404,37 @@ func cmdSet(args []string) error {
 		return fmt.Errorf("relógio (%s) não atualizado: %w", cfg.Device.URL, err)
 	}
 	fmt.Println("relógio atualizado:", cfg.Device.URL)
+	return nil
+}
+
+func cmdOnAir(args []string) error {
+	fl := flag.NewFlagSet("onair", flag.ExitOnError)
+	cfgPath := fl.String("config", "config.yaml", "arquivo de configuração")
+	fl.Parse(args)
+	if fl.NArg() != 1 || (fl.Arg(0) != "on" && fl.Arg(0) != "off") {
+		return errors.New("uso: awtrix-hub onair on|off")
+	}
+	on := fl.Arg(0) == "on"
+	cfg, err := loadConfig(*cfgPath, newLogger(false))
+	if err != nil {
+		return err
+	}
+	if cfg.Device.URL == "" {
+		return errors.New("defina device.url na config")
+	}
+	// Saving the setting restarts the onair script, which takes the display or
+	// lets the rotation go.
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	client := awtrix.NewClient(nil, newLogger(false)).WithAuth(cfg.Device.User, cfg.Device.Pass)
+	if err := client.PatchAppConfig(ctx, cfg.Device.URL, "onair", map[string]any{"on": on}); err != nil {
+		return fmt.Errorf("relógio (%s) não atualizado (instalou com deploy --only onair?): %w", cfg.Device.URL, err)
+	}
+	if on {
+		fmt.Println("no ar: o relógio fica na placa ON AIR até `awtrix-hub onair off`")
+	} else {
+		fmt.Println("fora do ar: o relógio volta à rotação normal")
+	}
 	return nil
 }
 

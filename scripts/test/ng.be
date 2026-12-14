@@ -163,6 +163,17 @@ global.clear = def () global.frame.clear() end
 global.icon = def (n, x, y) global.frame.push(["icon", n]) return true end
 global.scroll_text = def (x, y, w, parts, c) global.frame.push(["text", parts]) return 0 end
 global.progress = def (p, c, bg, x0) global.frame.push(["progress", p]) end
+global.text = def (x, y, s, c) global.frame.push(["text", x, s, c]) return 4 * size(s) end
+global.text_ink_width = def (s) return 4 * size(s) - 1 end   # 3-wide letters, 1 gap
+global.rect_fill = def (x, y, w, h, c) global.frame.push(["rect", x, y, w, h, c]) end
+
+# --- rotation: calls are recorded; tests read and clear global.rot ---
+global.rot = []
+var rotation = module("rotation")
+rotation.show = def () global.rot.push("show") return true end
+rotation.pause = def () global.rot.push("pause") end
+rotation.resume = def () global.rot.push("resume") end
+global.rotation = rotation
 
 global.counter = nil   # set by the tests once the module is loaded
 
