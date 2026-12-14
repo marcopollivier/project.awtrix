@@ -254,6 +254,7 @@ curl -X POST -H 'Content-Type: application/json' localhost:7070/api/v1/notificat
 O mesmo `awtrix-hub` pode ficar rodando no seu computador. Não é necessário para os contadores, mas serve para:
 
 - **Ser uma fonte de dados extra.** Com `api.addr: 0.0.0.0:7080` e `api.public_url: http://<ip-do-computador>:7080`, rode `./bin/awtrix-hub run` e depois `deploy`. Os scripts passam a perguntar ao hub primeiro. Se ele não responder, voltam a buscar direto no mesmo minuto. Cada app pode fixar a fonte em *Apps → ⚙ → Fonte*: `auto`, `direct` ou `hub`. Com `hub`, as estrelas funcionam sem token no relógio.
+- **Ligar o ON AIR por HTTP.** Com `api.addr` definido, `curl -X POST "http://<ip-do-computador>:7080/api/v1/mode?onair=true"` liga a placa e `onair=false` desliga; `GET /api/v1/mode` diz se está no ar. Serve para um atalho no celular ou um botão no Stream Deck. A rota não tem senha: qualquer um na sua rede consegue mudar o modo.
 - **Futebol ao vivo.** Próximo jogo, placar, gol, intervalo e fim, pela API pública da ESPN (o padrão é o Vasco, time `3454`; `leagues` define as competições). Só existe no hub.
 
 | Fase | Quando | Consulta | Tela |

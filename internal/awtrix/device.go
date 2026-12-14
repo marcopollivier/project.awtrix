@@ -140,6 +140,28 @@ func (c *Client) PatchAppConfig(ctx context.Context, target, name string, values
 	return err
 }
 
+// AppConfig returns a script's current @config values by key.
+func (c *Client) AppConfig(ctx context.Context, target, name string) (map[string]any, error) {
+	b, err := c.do(ctx, http.MethodGet, strings.TrimRight(target, "/")+"/api/v1/apps/"+url.PathEscape(name)+"/config", "", nil)
+	if err != nil {
+		return nil, err
+	}
+	var resp struct {
+		Fields []struct {
+			Key   string `json:"key"`
+			Value any    `json:"value"`
+		} `json:"fields"`
+	}
+	if err := json.Unmarshal(b, &resp); err != nil {
+		return nil, err
+	}
+	values := make(map[string]any, len(resp.Fields))
+	for _, f := range resp.Fields {
+		values[f.Key] = f.Value
+	}
+	return values, nil
+}
+
 // AppInfo is one entry of GET /api/v1/apps.
 type AppInfo struct {
 	Name    string    `json:"name"`

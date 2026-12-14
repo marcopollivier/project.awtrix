@@ -72,6 +72,12 @@ A Bruno collection documents every endpoint: `Hub/` (metrics), `Simulador/` (the
 
 The age is computed hub-side, so clock skew does not matter. The scripts use the per-key route.
 
+With `device.url` set, it also serves the ON AIR mode:
+- `GET /api/v1/mode` returns `{"onair":B}`, read from the `onair` script's config;
+- `POST /api/v1/mode?onair=true|false` PATCHes `on` on the clock, like `awtrix-hub onair on|off`.
+
+Switching is a POST on purpose: opening the URL in a browser or a link preview does not change the clock. Like the metrics, the routes have no auth.
+
 ### Deploy ↔ scripts contract
 
 `internal/deploy`:

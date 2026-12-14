@@ -1,0 +1,25 @@
+meta {
+  name: Mudar modo
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{hub_url}}/api/v1/mode?onair=true
+  body: none
+  auth: none
+}
+
+params:query {
+  onair: true
+}
+
+docs {
+  Liga (`true`) ou desliga (`false`) a placa ON AIR, igual a `awtrix-hub onair on|off`: o hub faz o PATCH em `on` com o login do relógio. Ligada, só ela aparece no relógio. Desligada, as redes voltam a rotacionar.
+
+  ```json
+  {"onair":true}
+  ```
+
+  Valor que não é `true`/`false`: `400`. Relógio fora do ar: `502 {"error":"clock: ..."}`. É `POST` de propósito: abrir a URL no navegador ou numa pré-visualização de link não muda o relógio.
+}

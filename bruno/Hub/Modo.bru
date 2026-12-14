@@ -1,0 +1,21 @@
+meta {
+  name: Modo
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{hub_url}}/api/v1/mode
+  body: none
+  auth: none
+}
+
+docs {
+  Se a placa ON AIR está no ar, lido da config do script `onair` no relógio.
+
+  ```json
+  {"onair":true}
+  ```
+
+  Só existe com `device.url` na config. Relógio fora do ar: `502 {"error":"clock: ..."}`.
+}
