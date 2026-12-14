@@ -47,3 +47,23 @@ func TestScriptAndReboot(t *testing.T) {
 		t.Fatalf("reboot: %v %v", rebooted, err)
 	}
 }
+
+func TestAppConfig(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/v1/apps/onair/config", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"name":"onair","fields":[{"key":"on","type":"bool","label":"No ar","default":false,"value":true},` +
+			`{"key":"dot_color","type":"color","label":"Cor da bolinha","default":16711680,"value":16711680}],"warnings":[]}`))
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	c := NewClient(nil, slog.New(slog.DiscardHandler))
+
+	got, err := c.AppConfig(context.Background(), srv.URL, "onair")
+	if err != nil || got["on"] != true || got["dot_color"] != float64(0xFF0000) {
+		t.Fatalf("config: %v %v", got, err)
+	}
+	if _, err := c.AppConfig(context.Background(), srv.URL, "nope"); err == nil {
+		t.Fatal("unknown app should fail")
+	}
+}

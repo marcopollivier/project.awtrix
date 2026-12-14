@@ -237,7 +237,11 @@ func cmdRun(ctx context.Context, args []string, once bool) error {
 	}
 	if cfg.API.Addr != "" && !once {
 		go func() {
-			if err := serveAPI(ctx, cfg.API.Addr, st, log); err != nil && !errors.Is(err, context.Canceled) {
+			var mode api.Mode
+			if cfg.Device.URL != "" {
+				mode = newOnAir(cfg, log.With("component", "mode"))
+			}
+			if err := serveAPI(ctx, cfg.API.Addr, st, mode, log); err != nil && !errors.Is(err, context.Canceled) {
 				log.Error("endpoint de métricas", "err", err)
 			}
 		}()
@@ -252,15 +256,19 @@ func cmdRun(ctx context.Context, args []string, once bool) error {
 	return ctx.Err()
 }
 
-// serveAPI serves the metrics endpoint the clock's scripts read until ctx ends.
-func serveAPI(ctx context.Context, addr string, st *state.Store, log *slog.Logger) error {
+// serveAPI serves the metrics endpoint the clock's scripts read, and the mode
+// routes when there is a clock, until ctx ends.
+func serveAPI(ctx context.Context, addr string, st *state.Store, mode api.Mode, log *slog.Logger) error {
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: api.Handler(st, time.Now), ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Handler: api.Handler(st, time.Now, mode), ReadHeaderTimeout: 5 * time.Second}
 	context.AfterFunc(ctx, func() { srv.Close() })
 	log.Info("endpoint de métricas no ar", "url", "http://"+ln.Addr().String()+"/api/v1/metrics")
+	if mode != nil {
+		log.Info("modo ON AIR no ar", "url", "http://"+ln.Addr().String()+"/api/v1/mode")
+	}
 	if err := srv.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
@@ -422,12 +430,9 @@ func cmdOnAir(args []string) error {
 	if cfg.Device.URL == "" {
 		return errors.New("defina device.url na config")
 	}
-	// Saving the setting restarts the onair script, which takes the display or
-	// lets the rotation go.
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	client := awtrix.NewClient(nil, newLogger(false)).WithAuth(cfg.Device.User, cfg.Device.Pass)
-	if err := client.PatchAppConfig(ctx, cfg.Device.URL, "onair", map[string]any{"on": on}); err != nil {
+	if err := newOnAir(cfg, newLogger(false)).SetOnAir(ctx, on); err != nil {
 		return fmt.Errorf("relógio (%s) não atualizado (instalou com deploy --only onair?): %w", cfg.Device.URL, err)
 	}
 	if on {
@@ -436,6 +441,30 @@ func cmdOnAir(args []string) error {
 		fmt.Println("fora do ar: o relógio volta à rotação normal")
 	}
 	return nil
+}
+
+// onAir switches the clock's onair script through its "on" setting. Saving a
+// setting restarts the script, which takes the display or lets the rotation go.
+type onAir struct {
+	client *awtrix.Client
+	url    string
+}
+
+func newOnAir(cfg *config.Config, log *slog.Logger) onAir {
+	return onAir{awtrix.NewClient(nil, log).WithAuth(cfg.Device.User, cfg.Device.Pass), cfg.Device.URL}
+}
+
+func (o onAir) OnAir(ctx context.Context) (bool, error) {
+	values, err := o.client.AppConfig(ctx, o.url, "onair")
+	if err != nil {
+		return false, err
+	}
+	on, _ := values["on"].(bool)
+	return on, nil
+}
+
+func (o onAir) SetOnAir(ctx context.Context, on bool) error {
+	return o.client.PatchAppConfig(ctx, o.url, "onair", map[string]any{"on": on})
 }
 
 func cmdDeploy(ctx context.Context, args []string) error {

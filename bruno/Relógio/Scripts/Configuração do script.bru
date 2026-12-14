@@ -1,0 +1,26 @@
+meta {
+  name: Configuração do script
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{clock_url}}/api/v1/apps/{{script}}/config
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{clock_user}}
+  password: {{clock_pass}}
+}
+
+docs {
+  Os campos `@config` do script com o valor atual. O hub lê assim o `on` do `onair` (`GET /api/v1/mode`).
+
+  ```json
+  {"name":"onair","fields":[{"key":"on","type":"bool","label":"No ar","default":false,"value":true}],"warnings":[]}
+  ```
+
+  Nos apps com login, os campos incluem os tokens: não compartilhe a resposta.
+}
