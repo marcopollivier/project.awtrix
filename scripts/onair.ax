@@ -1,0 +1,64 @@
+# @name     On Air
+# @desc     Placa "ON AIR" com a bolinha de gravação piscando; ligada, segura a tela até desligar
+# @author   marcopollivier
+# @version  1.0
+# @config   on         bool  "No ar"          default=false help="awtrix-hub onair on|off liga e desliga daqui. Ligado, só esta tela aparece"
+# @config   text_color color "Cor do texto"   default=#FFFFFF
+# @config   dot_color  color "Cor da bolinha" default=#FF0000
+
+# Off, the app skips every turn. On, it takes the display and keeps it: show()
+# then pause() holds the rotation here. A button press or the web UI ends a
+# pause, so loop() takes the display back within a second, and a reboot does
+# the same, since the setting survives it. Saving the setting restarts the
+# script, which is how `awtrix-hub onair on|off` switches it.
+class OnAir
+  var on, text_c, dot_c
+  var shown   # on the display now, between on_show() and on_hide()
+  var x       # where "ON AIR" starts, centered right of the dot (first draw)
+
+  def init()
+    self.on = store.get("on", false) == true
+    self.text_c = store.get("text_color", 0xFFFFFF)
+    self.dot_c = store.get("dot_color", 0xFF0000)
+    self.shown = false
+  end
+
+  def setup()
+    log("onair: " + (self.on ? "no ar" : "fora do ar"))
+    if !self.on
+      rotation.resume()   # the previous run (switched on) left the rotation paused
+    end
+  end
+
+  def loop()
+    if self.on && !self.shown
+      rotation.show()
+      rotation.pause()
+    end
+  end
+
+  def on_show() self.shown = true end
+  def on_hide() self.shown = false end
+
+  def should_show()
+    return self.on
+  end
+
+  def duration()
+    return self.on ? 3600000 : 0
+  end
+
+  def draw()
+    if self.x == nil
+      self.x = 7 + (width() - 7 - text_ink_width("ON AIR")) / 2
+    end
+    if now_ms() % 1200 < 700   # a recording light: on a bit longer than off
+      # a 5x5 dot with the corners cut: circle_fill(r=2) draws a diamond
+      rect_fill(2, 1, 3, 5, self.dot_c)
+      rect_fill(1, 2, 5, 3, self.dot_c)
+    end
+    text(self.x, 6, "ON AIR", self.text_c)
+  end
+end
+
+return OnAir()

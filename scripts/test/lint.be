@@ -81,8 +81,8 @@ for n : names
   var path = "scripts/" + n
   var s = read(path)
   check_header(path, s)
-  if string.find(s, "import counter") < 0
-    fail(path, "app sem import counter")
+  if string.find(s, "# @requires counter") >= 0 && string.find(s, "import counter") < 0
+    fail(path, "app com @requires counter sem import counter")
   end
   check_compile(path, s)
 end

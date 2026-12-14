@@ -35,6 +35,8 @@ Todas funcionam direto no relógio, sem computador ligado. O intervalo muda em `
 | <img src="docs/img/comemoracao.gif" width="300" alt="Comemoração com texto em arco-íris"> | **Meta batida**: uma notificação em arco-íris com som, uma vez por meta. |
 | <img src="docs/img/hora.png" width="300" alt="Relógio mostrando a hora"> | **A hora** continua na rotação, como em qualquer relógio. |
 
+**No ar**: `./bin/awtrix-hub onair on` deixa só a placa `ON AIR`, com uma bolinha vermelha piscando, fixa na tela, para quando você estiver gravando ou em live. Ela continua lá depois de um botão ou de reiniciar o relógio, até `./bin/awtrix-hub onair off` devolver a rotação normal. Também liga e desliga em *Apps → On Air* na interface do relógio. Para instalar: `./bin/awtrix-hub deploy --only onair`.
+
 Também dá para acompanhar o **Vasco ao vivo** (placar, gol, intervalo e fim) pelo [hub](#o-hub-opcional).
 
 ## Como funciona
@@ -292,6 +294,7 @@ cd bruno && npx @usebruno/cli run Simulador --env Local
 |---|---|
 | `./bin/awtrix-hub deploy` | instala ícones, scripts e configurações no relógio (`--only github,youtube` para alguns). Só reinstala o script que mudou; se mexer no `counter`, reinicia o relógio no fim (`--no-reboot` evita, `--force` reinstala tudo) |
 | `./bin/awtrix-hub set linkedin 7430` | atualiza o LinkedIn no relógio na hora |
+| `./bin/awtrix-hub onair on` / `off` | segura a placa ON AIR na tela / volta à rotação normal |
 | `./bin/awtrix-hub tiktok login [--hub]` | autoriza a conta do TikTok no relógio (ou no hub) |
 | `./bin/awtrix-hub icons` | só envia os ícones |
 | `./bin/awtrix-hub run [--sim]` | roda o hub (com `--sim`, sobe o simulador junto) |

@@ -264,4 +264,39 @@ var empty = load("scripts/linkedin.ax", {"followers": 0, "icon": "32288", "step"
 tick(empty)
 check("0 means not set", empty.should_show(), false)
 
+# --- On Air: off skips its turn; on takes the display back until switched off ---
+var air_colors = {"text_color": 0xFFFFFF, "dot_color": 0xFF0000}
+var off = load("scripts/onair.ax", air_colors)
+rot.clear()
+off.setup()
+off.loop()
+check("onair off: skips its turn", off.should_show(), false)
+check("onair off: device app time", off.duration(), 0)
+check("onair off: lets the rotation go", rot, ["resume"])
+
+air_colors["on"] = true
+var air = load("scripts/onair.ax", air_colors)
+rot.clear()
+air.setup()
+air.loop()
+check("onair on: shows itself and holds", rot, ["show", "pause"])
+air.on_show()
+rot.clear()
+air.loop()
+check("onair on: nothing while shown", rot, [])
+air.on_hide()   # a button press moved on
+air.loop()
+check("onair on: takes the display back", rot, ["show", "pause"])
+check("onair on: in its turn", air.should_show(), true)
+
+T["mono"] = 1200 * 10       # dot lit
+clear()
+air.draw()
+check("onair: dot, then the text centered right of it", frame,
+  [["rect", 2, 1, 3, 5, 0xFF0000], ["rect", 1, 2, 5, 3, 0xFF0000], ["text", 7 + (32 - 7 - 23) / 2, "ON AIR", 0xFFFFFF]])
+T["mono"] = 1200 * 10 + 800   # dot dark
+clear()
+air.draw()
+check("onair: blinking dot off", frame[0][0], "text")
+
 done()
